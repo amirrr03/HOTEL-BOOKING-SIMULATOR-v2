@@ -1,3 +1,4 @@
+""" Olarte """
 """Django views delegate discovery, prices and reservations to HotelService."""
 
 import secrets
