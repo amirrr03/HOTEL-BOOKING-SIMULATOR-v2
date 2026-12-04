@@ -1,4 +1,5 @@
 """Database-free hotel inventory and booking rules for the simulator."""
+#AMIR OCARIZA PART#
 
 from dataclasses import dataclass
 from datetime import date, timedelta
