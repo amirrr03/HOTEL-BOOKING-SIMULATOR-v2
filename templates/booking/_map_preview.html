@@ -1,0 +1,6 @@
+<div class="map-preview">
+  <div class="map-preview-map" data-mini-map data-latitude="{{ property.latitude }}" data-longitude="{{ property.longitude }}" aria-label="Map preview for {{ property.name }} in {{ property.city }}, {{ property.province }}">
+    <span class="map-preview-fallback">{{ property.city }}, {{ property.province }}</span>
+  </div>
+  <a class="map-preview-label" href="{{ property.directions_url }}" target="_blank" rel="noopener">{{ property.city }}, {{ property.province }} · Directions ↗</a>
+</div>

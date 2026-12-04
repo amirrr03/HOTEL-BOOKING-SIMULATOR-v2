@@ -1,0 +1,70 @@
+{% extends 'base.html' %} {% block title %}My Bookings — LuxeStay{% endblock %}
+{% block content %}
+<section class="page-intro section-wrap bookings-intro">
+  <p class="eyebrow">SIMULATED TRIPS · THIS BROWSER</p>
+  <h1>Made for <em>your time.</em></h1>
+  <p>
+    These are estimates only. They do not reserve rooms with real hotels.
+    Summaries are retained in this browser for up to 7 days in a signed cookie.
+  </p>
+</section>
+<section class="my-bookings section-wrap">
+  {% if bookings %}
+  <div class="booking-history">
+    {% for booking in bookings %}
+    <article class="history-card">
+      <img
+        src="{{ booking.image }}"
+        alt="{{ booking.room_name }} in {{ booking.destination }}, Philippines"
+        data-fallback-label="{{ booking.destination }} - {{ booking.room_name }}"
+      />
+      <div class="history-main">
+        <p class="eyebrow">
+          {{ booking.reference }} · SIMULATED · {{ booking.location }}
+        </p>
+        <h2>{{ booking.hotel_name }}</h2>
+        <p>
+          {{ booking.room_name }} · {{ booking.room_count }} room{% if booking.room_count != 1 %}s{% endif %}
+        </p>
+        <div class="history-dates">
+          <span
+            >{{ booking.check_in_display }} — {{ booking.check_out_display }}</span
+          ><span
+            >{{ booking.nights }} nights · {{ booking.adults }} adults{% if booking.children %}, {{ booking.children }} children{% endif %}</span
+          >
+        </div>
+      </div>
+      <div class="history-total">
+        <span>TOTAL ESTIMATE</span><strong>{{ booking.total_display }}</strong>
+        <form
+          method="post"
+          action="{% url 'cancel_booking' booking.reference %}"
+          data-loading-label="Removing estimate…"
+        >
+          {% csrf_token %}<button
+            type="submit"
+            class="cancel-link"
+            data-confirm="Remove this simulated reservation from this browser?"
+          >
+            Remove estimate
+          </button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-bookings">
+    <p class="eyebrow">NO SIMULATIONS YET</p>
+    <h2>Your next Philippine stay<br />is <em>waiting.</em></h2>
+    <p>
+      Search the fictional collection to create a sample price estimate. No real
+      booking is made.
+    </p>
+    <a class="button button-dark" href="{% url 'room_list' %}"
+      >Explore Philippine stays <span>→</span></a
+    >
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

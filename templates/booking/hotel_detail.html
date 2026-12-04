@@ -1,0 +1,123 @@
+{% extends 'base.html' %} {% load static %} {% block title %}{{ property.name }} — LuxeStay
+Philippines{% endblock %}
+{% block content %}
+<section class="detail-hero property-detail-hero">
+  <img
+    src="{{ property.image }}"
+    alt="{{ property.name }} in {{ property.destination }}, Philippines"
+    data-fallback-label="{{ property.destination }} - {{ property.name }}"
+  />
+  <div class="detail-hero-caption">
+    <p class="eyebrow light">
+      FICTIONAL PHILIPPINE PROPERTY · {{ property.province|upper }}
+    </p>
+    <h1>{{ property.name }}</h1>
+  </div>
+</section>
+<section class="property-detail-intro section-wrap" id="hotel-overview" aria-labelledby="hotel-overview-title">
+  <div>
+    <p class="eyebrow">HOTEL OVERVIEW · {{ property.location|upper }}</p>
+    <h2 id="hotel-overview-title">A place to <em>arrive.</em></h2>
+    <p>{{ property.description }}</p>
+    <p class="property-address">
+      {{ property.address }} · Fictional address for this simulator
+    </p>
+  </div>
+  <div class="detail-rate-box">
+    <span>ROOM PRICE RANGE / NIGHT</span
+    ><strong>{{ property.rate_range }}</strong
+    ><small
+      >Starting from {{ property.starting_rate }} / night · All prices in
+      PHP</small
+    >
+  </div>
+</section>
+<section class="hotel-location section-wrap" aria-labelledby="hotel-location-title">
+  <div class="section-heading">
+    <div><p class="eyebrow">THE NEIGHBOURHOOD</p><h2 id="hotel-location-title">Find your <em>way around.</em></h2></div>
+    <a class="button button-dark" href="{{ property.directions_url }}" target="_blank" rel="noopener">Get directions ↗</a>
+  </div>
+  <p class="location-address"><strong>Fictional property address</strong><br>{{ property.address }}</p>
+  <div class="location-highlights">
+    {% if nearest_airport %}<p><span>Nearest airport</span><strong>{{ nearest_airport.name }}, {{ nearest_airport.distance_display }}</strong></p>{% endif %}
+    {% if nearest_beach %}<p><span>Nearest beach</span><strong>{{ nearest_beach.name }}, {{ nearest_beach.distance_display }}</strong></p>{% else %}<p><span>Nearest beach</span><strong>No beach landmark listed nearby</strong></p>{% endif %}
+  </div>
+  <div class="location-grid">
+    <div class="location-map-panel">
+      <div id="hotel-map" class="hotel-map" role="application" aria-label="Interactive map showing the hotel and nearby places"></div>
+      <div class="map-load-fallback" id="map-load-fallback" role="status">Map tiles are unavailable. The full address and nearby places remain listed here.</div>
+      <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>
+    </div>
+    <div class="nearby-panel">
+      <div class="nearby-filters" role="group" aria-label="Filter nearby places">
+        <button type="button" class="is-active" data-map-filter="all">All</button>
+        {% for category in nearby_categories %}<button type="button" data-map-filter="{{ category }}">{{ category }}</button>{% endfor %}
+      </div>
+      <ol class="nearby-list" id="nearby-list">
+        {% for place in nearby_places %}<li data-place-index="{{ forloop.counter0 }}" data-category="{{ place.category }}"><button type="button" data-map-place-index="{{ forloop.counter0 }}"><span><strong>{{ place.name }}</strong><small>{{ place.category }} · {{ place.travel_time }}</small></span><b>{{ place.distance_display }}</b></button></li>{% endfor %}
+      </ol>
+    </div>
+  </div>
+  <p class="location-disclaimer">Distances are straight-line estimates. Travel times are illustrative and actual routes may vary.</p>
+  {{ location_map_data|json_script:"hotel-map-data" }}
+</section>
+<section class="hotel-rooms section-wrap">
+  {% if date_errors %}
+  <div class="form-errors" role="alert">
+    <strong>Check your search.</strong>
+    <ul>
+      {% for error in date_errors %}
+      <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">CHOOSE YOUR ROOM</p>
+      <h2>Room for <em>your pace.</em></h2>
+    </div>
+    <p class="stay-dates">
+      {{ check_in_display }} — {{ check_out_display }}<br />{{ adults }} adults
+      · {{ children }} children · {{ room_count }} room{% if room_count != 1 %}s{% endif %}
+    </p>
+  </div>
+  <div class="hotel-room-list">
+    {% for option in room_options %}
+    <article class="hotel-room-option">
+      <div class="hotel-room-gallery">{% with room=option.room gallery_images=option.room.images %}{% include 'booking/_room_gallery.html' %}{% endwith %}</div>
+      <div class="hotel-room-copy">
+        <p class="eyebrow">{{ option.room.category|upper }}</p>
+        <h3><a href="{% url 'room_detail' option.room.id %}">{{ option.room.name }}</a></h3>
+        <p>{{ option.room.description }}</p>
+        <p class="room-card-facts">{{ option.room.bed_count }} {{ option.room.bed_type }} · {{ option.room.size }} · up to {{ option.room.capacity }} guests</p>
+        <ul class="room-card-amenities">{% for amenity in option.room.amenities|slice:":4" %}<li>{{ amenity }}</li>{% endfor %}</ul>
+        <span
+          class="availability-label {% if not option.available %}sold-out{% endif %}"
+          >{% if option.available %}Available for these dates{% else %}Unavailable for these dates{% endif %}</span
+        >
+      </div>
+      <div class="hotel-room-rate">
+        <span>FROM ₱{{ option.room.formatted_rate }} / NIGHT</span
+        ><strong>{{ option.estimated_total_display }}</strong
+        ><small
+          >estimated stay · {{ nights }} nights{% if not option.available %} ·
+          sold out{% endif %}</small
+        >{% if option.available %}<a
+          class="button button-dark"
+          href="{% url 'booking_form' option.room.id %}?check_in={{ check_in }}&check_out={{ check_out }}&adults={{ adults }}&children={{ children }}&room_count={{ room_count }}&destination={{ destination|urlencode }}&region={{ region|urlencode }}"
+          >Select this room <span>→</span></a
+        >{% else %}<button class="button button-disabled" disabled>
+          Dates unavailable</button
+        >{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="pricing-note">
+    Standard rooms have a flat nightly rate. Deluxe rooms add 10% on Friday and
+    Saturday. Signature Suites have a fixed rate. No extra fees or taxes are
+    added.
+  </p>
+</section>
+{% endblock %}

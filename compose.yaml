@@ -1,0 +1,88 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: luxestay
+      POSTGRES_USER: luxestay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - luxestay-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U luxestay -d luxestay"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  spring_backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/luxestay
+      SPRING_DATASOURCE_USERNAME: luxestay
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+      SERVER_PORT: 8080
+      APP_CORS_ORIGINS: http://localhost:5173
+      FRONTEND_BASE_URL: http://localhost:5173
+      APP_BOOKING_STATUS_SECRET: ${APP_BOOKING_STATUS_SECRET:-local-development-only-change-before-deploy-please}
+      PAYMONGO_SECRET_KEY: ${PAYMONGO_SECRET_KEY:-}
+      PAYMONGO_WEBHOOK_SECRET: ${PAYMONGO_WEBHOOK_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-25}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@luxestay.local}
+      SEMAPHORE_API_KEY: ${SEMAPHORE_API_KEY:-}
+      SEMAPHORE_SENDER_NAME: ${SEMAPHORE_SENDER_NAME:-}
+      ACCESS_CODE_ENABLED: ${ACCESS_CODE_ENABLED:-false}
+      ROOM_ACCESS_ENCRYPTION_KEY: ${ROOM_ACCESS_ENCRYPTION_KEY:-}
+      ACCESS_CODE_RELEASE_HOURS: ${ACCESS_CODE_RELEASE_HOURS:-24}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+      AUTH_OTP_PEPPER: ${AUTH_OTP_PEPPER:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.django
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: luxestay
+      DB_USER: luxestay
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-only-change-before-deploy}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      APP_BOOKING_STATUS_SECRET: ${APP_BOOKING_STATUS_SECRET:-local-development-only-change-before-deploy-please}
+      APP_BOOKING_HOLD_MINUTES: ${APP_BOOKING_HOLD_MINUTES:-120}
+      PAYMONGO_SECRET_KEY: ${PAYMONGO_SECRET_KEY:-}
+      FRONTEND_BASE_URL: http://localhost:5173
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      spring_backend:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    ports:
+      - "8000:80"
+    depends_on:
+      - spring_backend
+      - backend
+
+volumes:
+  luxestay-postgres:

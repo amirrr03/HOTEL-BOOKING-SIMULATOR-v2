@@ -1,0 +1,183 @@
+{% extends 'base.html' %} {% block title %}Simulate {{ room.name }} — LuxeStay
+Philippines{% endblock %} {% block content %}
+<section class="booking-page section-wrap">
+  <div class="booking-heading">
+    <p class="eyebrow">SIMULATED RESERVATION</p>
+    <h1>Make it <em>yours.</em></h1>
+    <p>Review your dates and estimate. No real hotel room will be reserved.</p>
+  </div>
+  <div class="booking-layout">
+    <form class="booking-form" method="post" data-loading-label="Saving estimate…">
+      {% csrf_token %}<input
+        type="hidden"
+        name="submission_token"
+        value="{{ submission_token }}"
+      /><input
+        type="hidden"
+        name="destination"
+        value="{{ destination }}"
+      /><input type="hidden" name="region" value="{{ region }}" /> {% if errors %}
+      <div class="form-errors" role="alert">
+        <strong>Review your selection.</strong>
+        <ul>
+          {% for error in errors %}
+          <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %} {% if not available and not errors %}
+      <div class="form-errors" role="status">
+        This room type is unavailable for the selected dates or room count.
+        Change your search to continue.
+      </div>
+      {% endif %}
+      <fieldset>
+        <legend><span>01</span> YOUR DATES & GUESTS</legend>
+        <div class="form-grid">
+          <label class="field"
+            ><span>Check-in</span
+            ><input
+              type="date"
+              name="check_in"
+              id="check-in"
+              min="{{ check_in_min }}"
+              value="{{ check_in }}"
+              required
+          /></label>
+          <label class="field"
+            ><span>Check-out</span
+            ><input
+              type="date"
+              name="check_out"
+              id="check-out"
+              min="{{ check_out_min }}"
+              max="{{ check_out_max }}"
+              value="{{ check_out }}"
+              required
+          /></label>
+          <label class="field"
+            ><span>Adults</span
+            ><select name="adults">
+              {% for n in "123456" %}
+              <option
+                value="{{ forloop.counter }}"
+                {% if adults == forloop.counter %}selected{% endif %}
+              >
+                {{ forloop.counter }} adult{% if forloop.counter != 1 %}s{% endif %}
+              </option>
+              {% endfor %}
+            </select></label
+          >
+          <label class="field"
+            ><span>Children</span
+            ><select name="children">
+              <option value="0" {% if children == "0" %}selected{% endif %}>
+                0 children
+              </option>
+              {% for n in "1234" %}
+              <option
+                value="{{ forloop.counter }}"
+                {% if children == forloop.counter %}selected{% endif %}
+              >
+                {{ forloop.counter }} children
+              </option>
+              {% endfor %}
+            </select></label
+          >
+          <label class="field"
+            ><span>Rooms (maximum 3)</span
+            ><select name="room_count">
+              {% for n in "123" %}
+              <option
+                value="{{ forloop.counter }}"
+                {% if room_count == forloop.counter %}selected{% endif %}
+              >
+                {{ forloop.counter }} room{% if forloop.counter != 1 %}s{% endif %}
+              </option>
+              {% endfor %}
+            </select></label
+          >
+        </div>
+      </fieldset>
+      <div class="simulator-notice" role="note">
+        <strong>Simulator only</strong
+        ><span
+          >No real hotel room is reserved. LuxeStay does not ask for or save
+          your name, email, or payment details.</span
+        >
+      </div>
+      <button
+        class="button button-dark submit-booking"
+        type="submit"
+      >
+        Create simulated reservation <span>→</span>
+      </button>
+      <p class="form-note">
+        Your booking summary stays in this browser for up to 7 days.
+      </p>
+    </form>
+    <aside class="stay-card booking-summary">
+      {% include 'booking/_room_gallery.html' with gallery_images=room.images %}
+      <div class="stay-card-body">
+        <p class="eyebrow">
+          {{ room.category|upper }} · PHILIPPINES · SIMULATOR
+        </p>
+        <h2>{{ property.name }}</h2>
+        <p>{{ property.location }}</p>
+        <div class="stay-divider"></div>
+        <div class="summary-line">
+          <span>Room</span><strong>{{ room.name }}</strong>
+        </div>
+        <div class="summary-line">
+          <span>Base nightly rate</span
+          ><strong>₱{{ room.formatted_rate }}</strong>
+        </div>
+        <div class="summary-line">
+          <span>Number of nights</span
+            ><strong id="night-count" data-nights="{{ nights }}" aria-live="polite"
+            >{{ nights }}</strong
+          >
+        </div>
+        <div class="summary-line">
+          <span>Rooms</span
+          ><strong id="room-count-display">{{ room_count }}</strong>
+        </div>
+        <div class="stay-divider"></div>
+        <div class="nightly-lines" aria-label="Nightly price breakdown">
+          {% for night in nightly_rates %}
+          <div
+            data-night-rate="{{ room.base_rate }}"
+            data-night-date="{{ check_in }}"
+          >
+            {{ night.date }} · ₱{{ night.rate_display }}{% if night.weekend %} (Fri/Sat
+            +10%){% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="price-breakdown">
+          <div>
+            <span>Accommodation subtotal</span
+            ><strong
+              id="subtotal"
+              data-rate="{{ room.base_rate }}"
+              data-category="{{ room.category }}"
+              data-rooms="{{ room_count }}"
+              aria-live="polite"
+              >{{ estimate_display }}</strong
+            >
+          </div>
+          <div><span>Additional charges</span><strong>₱0</strong></div>
+          <div class="price-total">
+            <span>Total estimated price</span
+            ><strong id="estimate-total" aria-live="polite">{{ estimate_display }}</strong>
+          </div>
+        </div>
+        <p class="estimate-note">
+          Deluxe rooms add 10% on Friday and Saturday. The estimate updates with
+          your dates and room count. No fees or taxes are included.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

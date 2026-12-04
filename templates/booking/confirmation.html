@@ -1,0 +1,95 @@
+{% extends 'base.html' %} {% block title %}Simulated reservation — LuxeStay{% endblock %} {% block content %}
+<section class="confirmation section-wrap">
+  <div class="confirm-mark" aria-hidden="true">✓</div>
+  <p class="eyebrow">SIMULATOR · NO REAL ROOM RESERVED</p>
+  <h1>Estimate <em>saved.</em></h1>
+  <p class="confirm-intro">
+    This is a simulated reservation for {{ booking.hotel_name }}. No hotel has
+    been contacted and no room is held with a real property.
+  </p>
+  <div class="simulator-notice" role="note">
+    <strong>Stored in this browser for up to 7 days.</strong
+    ><span
+      >My Bookings uses a signed browser cookie. LuxeStay does not save or
+      transmit guest contact or payment details.</span
+    >
+  </div>
+  <div class="confirm-card">
+    {% include 'booking/_room_gallery.html' with room=room gallery_images=gallery_images gallery_id='confirmation-gallery' %}
+    <div class="confirm-details">
+      <div class="confirm-top">
+        <div>
+          <p class="eyebrow">
+            {{ booking.category|upper }} · {{ booking.location|upper }}
+          </p>
+          <h2>{{ booking.hotel_name }}</h2>
+          <p class="confirm-room-name">{{ booking.room_name }}</p>
+        </div>
+        <span class="reference">REF&nbsp; {{ booking.reference }}</span>
+      </div>
+      {% include 'booking/_map_preview.html' with property=property %}
+      <div class="confirm-facts">
+        <div>
+          <span>CHECK-IN</span><strong>{{ booking.check_in_display }}</strong>
+        </div>
+        <div>
+          <span>CHECK-OUT</span><strong>{{ booking.check_out_display }}</strong>
+        </div>
+        <div>
+          <span>GUESTS</span
+          ><strong
+            >{{ booking.adults }} adults{% if booking.children %}, {{ booking.children }} children{% endif %}</strong
+          >
+        </div>
+        <div>
+          <span>ROOMS & NIGHTS</span
+          ><strong
+            >{{ booking.room_count }} room{% if booking.room_count != 1 %}s{% endif %} · {{ booking.nights }} nights</strong
+          >
+        </div>
+      </div>
+      <div class="price-breakdown confirm-breakdown">
+        <div>
+          <span
+            >Nightly rates{% if booking.category == 'Deluxe Room' %} (Fri/Sat
+            +10%){% endif %}</span
+          ><strong>{{ booking.nightly_rate_display }} base / room</strong>
+        </div>
+        {% for night in booking.nightly_breakdown %}
+        <div>
+          <span
+            >{{ night.date }}{% if night.weekend_adjustment %} · weekend
+            adjustment{% endif %} · {{ booking.room_count }} room{% if booking.room_count != 1 %}s{% endif %}</span
+          ><strong>{{ night.rooms_total_display }}</strong>
+        </div>
+        {% endfor %}
+        <div>
+          <span>Accommodation subtotal</span
+          ><strong>{{ booking.subtotal_display }}</strong>
+        </div>
+        <div>
+          <span>Additional charges</span
+          ><strong>{{ booking.additional_charges_display }}</strong>
+        </div>
+        <div class="price-total">
+          <span>Total estimate</span
+          ><strong>{{ booking.total_display }}</strong>
+        </div>
+      </div>
+      <p class="pricing-note">
+        All amounts are estimates in PHP. No payment, taxes, or service fees are
+        included.
+      </p>
+    </div>
+  </div>
+  <div class="confirmation-actions">
+    <a class="button button-dark" href="{% url 'my_bookings' %}"
+      >View my bookings <span>→</span></a
+    ><a
+      class="text-link"
+      href="{% url 'room_list' %}?{{ booking.search_query }}"
+      >Explore other stays <span>→</span></a
+    >
+  </div>
+</section>
+{% endblock %}

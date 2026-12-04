@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block title %}{{ room.name }} — {{ property.name }} — LuxeStay{% endblock %}{% block content %}
+<section class="room-detail section-wrap">
+  <p class="eyebrow">{{ property.location|upper }} · FICTIONAL PHILIPPINE STAY</p>
+  <h1>{{ room.name }} <em>at {{ property.name }}</em></h1>
+  <div class="room-detail-grid">
+    <div>{% include 'booking/_room_gallery.html' with gallery_images=room.images %}</div>
+    <aside class="room-spec-panel">
+      <p class="eyebrow">{{ room.category|upper }} · {{ room.size }}</p>
+      <h2>Thoughtful space,<br /><em>beautifully considered.</em></h2>
+      <p>{{ room.description }}</p>
+      <dl class="room-specs">
+        <div><dt>Bed</dt><dd>{{ room.bed_count }} {{ room.bed_type }} · {{ room.bed_size }} size</dd></div>
+        <div><dt>Maximum guests</dt><dd>{% for person in room.guest_icons %}<span class="guest-icon" aria-hidden="true">♟</span>{% endfor %} {{ room.capacity }} guests</dd></div>
+        <div><dt>Room size</dt><dd>{{ room.size }}</dd></div>
+      </dl>
+      <div class="room-amenities"><p class="eyebrow">IN-ROOM AMENITIES</p><ul>{% for amenity in room.amenities %}<li><span aria-hidden="true">✳</span>{{ amenity }}</li>{% endfor %}</ul></div>
+      <div class="room-detail-rate"><strong>₱{{ room.formatted_rate }}</strong> / night</div>
+      <a class="button button-dark" href="{% url 'booking_form' room.id %}">Choose your dates <span>→</span></a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

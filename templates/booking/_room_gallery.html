@@ -1,0 +1,30 @@
+{% load static %}
+<div class="room-gallery" data-room-gallery data-gallery-id="{{ gallery_id|default:room.id }}" data-placeholder-label="{{ room.destination }} - {{ room.name }}">
+  {% with cover=gallery_images|first %}
+  <div class="gallery-main-wrap">
+    <button class="gallery-main" type="button" data-gallery-open aria-label="Open {{ room.name }} photo gallery">
+      <img data-gallery-main src="{{ cover.path }}" alt="{{ cover.alt }}" loading="lazy" sizes="(max-width: 760px) 100vw, 720px" />
+      <span class="gallery-open-hint">View full photo</span>
+    </button>
+    <button class="gallery-arrow gallery-prev" type="button" data-gallery-prev aria-label="Previous photo">‹</button>
+    <button class="gallery-arrow gallery-next" type="button" data-gallery-next aria-label="Next photo">›</button>
+    <span class="gallery-count" data-gallery-count>1 / {{ gallery_images|length }}</span>
+  </div>
+  <div class="gallery-caption"><strong data-gallery-label>{{ cover.label }}</strong><button type="button" class="gallery-view-all" data-gallery-open>View all photos</button></div>
+  <div class="gallery-thumbnails" role="list" aria-label="Room photos">
+    {% for photo in gallery_images %}
+    <button type="button" class="gallery-thumb{% if forloop.first %} is-active{% endif %}" data-gallery-thumb data-alt="{{ photo.alt }}" data-gallery-index="{{ forloop.counter0 }}" aria-label="Show {{ photo.label }} photo" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+      <img src="{{ photo.path }}" alt="{{ photo.alt }}" loading="lazy" />
+      <span>{{ photo.label }}</span>
+    </button>
+    {% endfor %}
+  </div>
+  {% endwith %}
+  {% with cover=gallery_images|first %}<dialog class="gallery-lightbox" data-gallery-dialog aria-label="{{ room.name }} photo gallery">
+    <button type="button" class="gallery-close" data-gallery-close aria-label="Close photo gallery">×</button>
+    <button type="button" class="gallery-arrow lightbox-prev" data-gallery-prev aria-label="Previous photo">‹</button>
+    <img data-gallery-lightbox-image src="{{ cover.path }}" alt="{{ cover.alt }}" />
+    <button type="button" class="gallery-arrow lightbox-next" data-gallery-next aria-label="Next photo">›</button>
+    <div class="lightbox-caption"><span data-gallery-lightbox-label>{{ cover.label }}</span><span data-gallery-lightbox-count>1 / {{ gallery_images|length }}</span></div>
+  </dialog>{% endwith %}
+</div>

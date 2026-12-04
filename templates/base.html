@@ -1,0 +1,57 @@
+{% load static %}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f5f0" />
+    <meta
+      name="description"
+      content="LuxeStay — fictional Philippine hotel booking simulator."
+    />
+    <title>
+      {% block title %}LuxeStay — Stay a little longer{% endblock %}
+    </title>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/discovery.css' %}" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <a class="wordmark" href="{% url 'home' %}" aria-label="LuxeStay home"
+        >LUXE<span>STAY</span><i>·</i></a
+      >
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Open navigation"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+      >
+        <span></span><span></span>
+      </button>
+      <nav class="nav-links" id="primary-navigation" aria-label="Main navigation">
+        <a href="{% url 'room_list' %}">Destinations</a
+        ><a href="{% url 'home' %}#story">Our story</a
+        ><a href="{% url 'my_bookings' %}">My bookings</a>
+      </nav>
+      <span class="simulator-badge">SIMULATOR</span
+      ><a class="nav-cta" href="{% url 'room_list' %}"
+        >Find your stay <span>↗</span></a
+      >
+    </header>
+    <main id="main-content" tabindex="-1">{% block content %}{% endblock %}</main>
+    <footer class="site-footer">
+      <a class="wordmark wordmark-footer" href="{% url 'home' %}"
+        >LUXE<span>STAY</span><i>·</i></a
+      >
+      <p>Fictional Philippine stays · booking simulator only.</p>
+      <span class="footer-meta">FICTIONAL PROPERTIES · PRICES IN PHP (₱)</span>
+    </footer>
+    <script src="{% static 'js/site.js' %}" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+    <script src="{% static 'js/hotel-map.js' %}" defer></script>
+    {% block extra_scripts %}{% endblock %}
+  </body>
+</html>

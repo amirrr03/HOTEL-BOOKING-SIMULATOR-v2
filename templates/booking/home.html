@@ -1,0 +1,224 @@
+{% extends 'base.html' %}{% load static %}{% block title %}LuxeStay — Find your Philippine stay{% endblock %}{% block content %}
+<section class="hero">
+  <img
+    class="hero-image"
+    src="{% static 'images/hotels/mactan-cove/deluxe/view.jpg' %}"
+    alt="A quiet resort pool beside the sea"
+    fetchpriority="high"
+    data-fallback-label="Mactan - LuxeStay Beach Escape"
+  />
+  <div class="hero-shade"></div>
+  <div class="hero-copy">
+    <p class="eyebrow light">THOUGHTFUL STAYS · PHILIPPINES</p>
+    <h1>Find your own<br /><em>kind of quiet.</em></h1>
+    <p class="hero-intro">
+      A considered collection of fictional stays, from the city to the shore.
+    </p>
+    <a href="#search" class="button button-light"
+      >Find a Philippine stay <span>↗</span></a
+    >
+  </div>
+  <div class="hero-bottom">
+    <span>19 SAMPLE STAYS&nbsp; / &nbsp;ONE ISLAND NATION</span
+    ><span>PHILIPPINES&nbsp; · &nbsp;₱ PHP</span
+    ><a href="#search" aria-label="Scroll to hotel search">↓</a>
+  </div>
+</section>
+<section class="search-band" id="search">
+  {% if date_errors %}
+  <div class="form-errors" role="alert">
+    {% for error in date_errors %}
+    <p>{{ error }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <form action="{% url 'room_list' %}" method="get" class="search-form" data-loading-label="Searching…">
+    <label class="search-field destination-field"
+      ><span>DESTINATION</span
+      ><input
+        name="destination"
+        list="destinations"
+        placeholder="City or island"
+        aria-describedby="destination-help"
+        value="{{ destination }}"
+        autocomplete="off"
+        aria-label="Destination"
+      /><datalist id="destinations">
+        {% for place in destinations %}
+        <option value="{{ place.name }}" label="{{ place.region }}"></option>
+        {% endfor %}</datalist
+      ><small id="destination-help" class="field-help"
+        >Choose a suggested city or island, or browse an island group
+        below.</small
+      ></label
+    ><label class="search-field"
+      ><span>CHECK-IN</span
+      ><input
+        type="date"
+        name="check_in"
+        value="{{ check_in }}"
+        min="{{ check_in_min }}"
+        required /></label
+    ><label class="search-field"
+      ><span>CHECK-OUT</span
+      ><input
+        type="date"
+        name="check_out"
+        min="{{ check_out_min }}"
+        max="{{ check_out_max }}"
+        value="{{ check_out }}"
+        required /></label
+    ><label class="search-field guest-search"
+      ><span>GUESTS</span
+      ><span class="guest-inputs"
+        ><select name="adults" aria-label="Adults">
+          {% for n in "123456" %}
+          <option
+            value="{{ forloop.counter }}"
+            {% if adults == forloop.counter %}selected{% endif %}
+          >
+            {{ forloop.counter }} adults
+          </option>
+          {% endfor %}</select
+        ><select name="children" aria-label="Children">
+          <option value="0" {% if children == "0" %}selected{% endif %}>
+            0 children
+          </option>
+          {% for n in "1234" %}
+          <option
+            value="{{ forloop.counter }}"
+            {% if children == forloop.counter %}selected{% endif %}
+          >
+            {{ forloop.counter }} children
+          </option>
+          {% endfor %}</select
+        ><select name="room_count" aria-label="Rooms">
+          {% for n in "123" %}
+          <option
+            value="{{ forloop.counter }}"
+            {% if room_count == forloop.counter %}selected{% endif %}
+          >
+            {{ forloop.counter }} room{% if forloop.counter != 1 %}s{% endif %}
+          </option>
+          {% endfor %}
+        </select></span
+      ></label
+    ><button class="button button-dark search-submit" type="submit">
+      Search stays <span>→</span>
+    </button>
+  </form>
+  <p class="search-note">
+    Fictional Philippine properties · Prices always in Philippine pesos
+  </p>
+</section>
+<section
+  class="destination-groups section-wrap"
+  aria-labelledby="destination-groups-title"
+>
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">THREE ISLAND GROUPS</p>
+      <h2 id="destination-groups-title">Find your <em>way there.</em></h2>
+    </div>
+    <p class="section-subtitle">
+      Browse fictional sample stays across Luzon, Visayas, and Mindanao.
+    </p>
+  </div>
+  <div class="destination-group-grid">
+    {% for group in destination_groups %}<a
+      class="destination-group-card"
+      href="{% url 'room_list' %}?region={{ group.region|urlencode }}&check_in={{ check_in }}&check_out={{ check_out }}&adults={{ adults }}&children={{ children }}&room_count={{ room_count }}"
+      ><img src="{{ group.image }}" alt="{{ group.region }} destinations in the Philippines" loading="lazy" data-fallback-label="{{ group.region }} - LuxeStay" /><span
+        class="destination-group-shade"
+      ></span
+      ><span class="destination-group-copy"
+        ><small>{{ group.count }} FICTIONAL SAMPLE STAYS</small
+        ><strong>{{ group.region }}</strong
+        ><span>Explore destinations <b>→</b></span></span
+      ></a
+    >{% endfor %}
+  </div>
+</section>
+<section class="intro section-wrap" id="story">
+  <div class="intro-kicker">
+    <span class="eyebrow">A PLACE TO COME BACK TO</span
+    ><span class="tiny-rule"></span>
+  </div>
+  <div class="intro-copy">
+    <h2>Some places ask you<br />to do <em>a little less.</em></h2>
+    <p>
+      Here, mornings arrive softly. The water is always close. And there is just
+      enough room in the day to remember what it feels like to have nowhere else
+      to be.
+    </p>
+    <a class="text-link" href="{% url 'room_list' %}"
+      >Find a place that feels right <span>→</span></a
+    >
+  </div>
+</section>
+<section class="experience" id="experience">
+  <div class="experience-image">
+    <img
+      src="{% static 'images/hotels/mactan-cove/deluxe/living-area.jpg' %}"
+      loading="lazy"
+      alt="Ocean water meeting a quiet Philippine shore"
+      data-fallback-label="Mactan - LuxeStay Beach Escape"
+    />
+  </div>
+  <div class="experience-copy">
+    <p class="eyebrow">A DIFFERENT PACE</p>
+    <h2>Let the day<br />find <em>you.</em></h2>
+    <p>
+      Salt in your hair before breakfast. A long lunch that turns into an
+      afternoon. At LuxeStay, the best moments rarely make it onto an itinerary.
+    </p>
+    <a href="{% url 'room_list' %}" class="text-link"
+      >Explore the collection <span>→</span></a
+    >
+    <div class="experience-index">19 <span>/</span> FICTIONAL STAYS</div>
+  </div>
+</section>
+<section class="rooms-preview section-wrap all-region-stays" aria-labelledby="all-region-stays-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">19 FICTIONAL PHILIPPINE STAYS</p>
+      <h2 id="all-region-stays-title">Explore every <em>island group.</em></h2>
+    </div>
+    <a href="{% url 'room_list' %}" class="text-link"
+      >Browse all destinations <span>→</span></a
+    >
+  </div>
+  {% for group in region_hotels %}
+  <div class="region-hotel-group" aria-labelledby="stays-{{ group.region|slugify }}">
+    <div class="region-hotel-heading">
+      <h3 id="stays-{{ group.region|slugify }}">{{ group.region }}</h3>
+      <span>{{ group.hotels|length }} fictional stays</span>
+    </div>
+    <div class="room-grid">
+      {% for property in group.hotels %}
+      <article class="room-card">
+        <a class="room-image" href="{% url 'hotel_detail' property.id %}?{{ search_query }}">
+          <img src="{{ property.image }}" alt="{{ property.name }} in {{ property.destination }}, Philippines" loading="lazy" data-fallback-label="{{ property.destination }} - {{ property.name }}" />
+          <span class="image-arrow">↗</span>
+        </a>
+        <div class="room-card-meta">
+          <span>{{ property.destination|upper }}, PHILIPPINES</span>
+          <span>FROM {{ property.starting_rate }} / NIGHT</span>
+        </div>
+        <h3><a href="{% url 'hotel_detail' property.id %}?{{ search_query }}">{{ property.name }}</a></h3>
+        <p>{{ property.rate_range }} / night · 3 room categories</p>
+        {% include 'booking/_map_preview.html' with property=property %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+<section class="closing-cta">
+  <p class="eyebrow light">YOUR PHILIPPINE STAY IS WAITING</p>
+  <h2>Make a little room<br /><em>for nothing.</em></h2>
+  <a href="{% url 'room_list' %}" class="button button-light"
+    >Explore all stays <span>↗</span></a
+  >
+</section>
+{% endblock %}

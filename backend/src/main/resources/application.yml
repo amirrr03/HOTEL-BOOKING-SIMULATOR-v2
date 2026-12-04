@@ -1,0 +1,64 @@
+server:
+  port: ${SERVER_PORT:8080}
+spring:
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/luxestay}
+    username: ${SPRING_DATASOURCE_USERNAME:luxestay}
+    password: ${SPRING_DATASOURCE_PASSWORD:local-dev-only}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  jackson:
+    time-zone: UTC
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:25}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: ${SMTP_CONNECTION_TIMEOUT_MS:5000}
+      mail.smtp.timeout: ${SMTP_TIMEOUT_MS:5000}
+      mail.smtp.writetimeout: ${SMTP_WRITE_TIMEOUT_MS:5000}
+app:
+  cors-origins: ${APP_CORS_ORIGINS:http://localhost:5173}
+  frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:5173}
+  booking:
+    hold-minutes: ${APP_BOOKING_HOLD_MINUTES:120}
+    expiry-extension-minutes: ${APP_BOOKING_EXPIRY_EXTENSION_MINUTES:10}
+    expiry-poll-ms: ${APP_BOOKING_EXPIRY_POLL_MS:30000}
+    completion-poll-ms: ${APP_BOOKING_COMPLETION_POLL_MS:60000}
+    status-secret: ${APP_BOOKING_STATUS_SECRET:local-development-only-change-before-deploy-please}
+  paymongo:
+    api-base-url: ${PAYMONGO_API_BASE_URL:https://api.paymongo.com}
+    secret-key: ${PAYMONGO_SECRET_KEY:}
+    webhook-secret: ${PAYMONGO_WEBHOOK_SECRET:}
+  mail:
+    from: ${MAIL_FROM:no-reply@luxestay.local}
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    api-key: ${CLOUDINARY_API_KEY:}
+    api-secret: ${CLOUDINARY_API_SECRET:}
+  semaphore:
+    api-key: ${SEMAPHORE_API_KEY:}
+    sender-name: ${SEMAPHORE_SENDER_NAME:}
+  notifications:
+    poll-ms: ${NOTIFICATION_POLL_MS:10000}
+  access:
+    enabled: ${ACCESS_CODE_ENABLED:false}
+    encryption-key: ${ROOM_ACCESS_ENCRYPTION_KEY:}
+    release-hours: ${ACCESS_CODE_RELEASE_HOURS:24}
+    poll-ms: ${ACCESS_CODE_POLL_MS:60000}
+  auth:
+    jwt-secret: ${AUTH_JWT_SECRET:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+    google-client-id: ${GOOGLE_CLIENT_ID:}
+    otp-pepper: ${AUTH_OTP_PEPPER:}
+    cookie-secure: ${AUTH_COOKIE_SECURE:false}
