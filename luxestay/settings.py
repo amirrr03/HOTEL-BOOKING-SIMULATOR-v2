@@ -7,6 +7,7 @@ import sys
 BASE_DIR = Path(__file__).resolve().parent.parent
 # The API app belongs to the backend tree, while this Django project also
 # preserves the original root-level simulator entry point.
+#menard part
 sys.path.insert(0, str(BASE_DIR / "backend" / "django_api"))
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY", "luxestay-local-development-key-not-for-production"
