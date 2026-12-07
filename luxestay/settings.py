@@ -16,7 +16,7 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "false").strip().lower() in {"1", "true",
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
-        "DJANGO_ALLOWED_HOSTS", "https://hotel-bookin-simulator-v2.vercel.app/"
+        "DJANGO_ALLOWED_HOSTS", "hotel-bookin-simulator-v2.vercel.app/"
     ).split(",")
     if host.strip()
 ]
