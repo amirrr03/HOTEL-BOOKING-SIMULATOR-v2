@@ -12,11 +12,11 @@ sys.path.insert(0, str(BASE_DIR / "backend" / "django_api"))
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY", "luxestay-local-development-key-not-for-production"
 )
-DEBUG = os.environ.get("DJANGO_DEBUG", "true").strip().lower() in {"1", "true", "yes"}
+DEBUG = os.environ.get("DJANGO_DEBUG", "false").strip().lower() in {"1", "true", "yes"}
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
-        "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]"
+        "DJANGO_ALLOWED_HOSTS", "https://hotel-bookin-simulator-v2.vercel.app/"
     ).split(",")
     if host.strip()
 ]
