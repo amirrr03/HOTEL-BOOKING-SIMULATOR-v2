@@ -21,6 +21,9 @@ The project contains an older Django booking simulator and a newer hotel booking
    ```powershell
    python -m pip install -r requirements.txt
    python manage.py runserver
+
+   cd .\LuxeStay
+python manage.py runserver
    ```
 
 4. Visit http://127.0.0.1:8000.
