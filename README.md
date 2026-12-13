@@ -2,6 +2,8 @@
 
 ## Group Members
 
+For each member's assigned defense explanation, see [Defense explanation assignments](docs/defense-assignments.md).
+
 # LuxeStay — hotel booking system
 
 The project contains an older Django booking simulator and a newer hotel booking system. The simulator remains available on port 8000. The system uses a React frontend, Django for public catalog and booking endpoints, Spring Boot for authentication and remaining customer/staff operations during the backend migration, and PostgreSQL for shared booking data.
